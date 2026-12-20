@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-demo-pod
+spec:
+  containers:
+    - name: nginx
+      image: nginx:stable
+      env:
+        - name: APP_ENV
+          value: development
+
+        - name: APP_VERSION
+          value: "1.0"
+
+        - name: APP_PORT
+          value: "8080"

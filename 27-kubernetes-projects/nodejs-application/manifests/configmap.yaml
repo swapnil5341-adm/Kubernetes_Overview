@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nodejs-project
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nodejs-config
+  namespace: nodejs-project
+
+data:
+  APP_ENV: production
+  PORT: "3000"

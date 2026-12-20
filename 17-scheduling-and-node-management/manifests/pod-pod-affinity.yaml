@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache-pod
+  namespace: scheduling-lab
+  labels:
+    app: cache
+spec:
+  containers:
+    - name: redis
+      image: redis:7-alpine
+      ports:
+        - containerPort: 6379
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-with-affinity
+  namespace: scheduling-lab
+  labels:
+    app: affinity-demo
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: cache
+          topologyKey: kubernetes.io/hostname
+
+  containers:
+    - name: nginx
+      image: nginx:stable
+      ports:
+        - containerPort: 80

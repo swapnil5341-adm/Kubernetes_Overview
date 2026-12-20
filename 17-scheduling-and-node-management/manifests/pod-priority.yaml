@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-high-priority
+  namespace: scheduling-lab
+spec:
+  priorityClassName: scheduling-high-priority
+  containers:
+    - name: nginx
+      image: nginx:stable
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi

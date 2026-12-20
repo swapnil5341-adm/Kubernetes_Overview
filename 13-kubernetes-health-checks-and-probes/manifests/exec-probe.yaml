@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exec-probe-demo
+  namespace: probe-lab
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: exec-probe-demo
+
+  template:
+    metadata:
+      labels:
+        app: exec-probe-demo
+
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+
+          command:
+            - sh
+            - -c
+            - |
+              touch /tmp/healthy
+              while true; do sleep 30; done
+
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - test -f /tmp/healthy
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3

@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ttl-job
+  namespace: batch-lab
+
+spec:
+  ttlSecondsAfterFinished: 60
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: ttl-worker
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - echo "This Job will be cleaned up after 60 seconds"

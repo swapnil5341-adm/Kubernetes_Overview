@@ -1,0 +1,16 @@
+Nginx has been deployed successfully!
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+Service name:
+{{ include "nginx-chart.fullname" . }}
+
+Service port:
+{{ .Values.service.port }}
+
+Check your application:
+
+kubectl get pods -n {{ .Release.Namespace }}
+
+kubectl get svc -n {{ .Release.Namespace }}

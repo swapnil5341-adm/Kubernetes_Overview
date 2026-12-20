@@ -1,0 +1,13 @@
+# Example values override for the Fluent Bit Helm chart.
+# Retain the chart's default input and Kubernetes filter
+# configuration unless you intentionally replace them.
+
+config:
+  outputs: |
+    [OUTPUT]
+        Name              loki
+        Match             kube.*
+        Host              loki.logging.svc.cluster.local
+        Port              3100
+        Labels            job=fluent-bit
+        Auto_Kubernetes_Labels on

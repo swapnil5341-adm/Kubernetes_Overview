@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: volume-demo-pod
+spec:
+  containers:
+    - name: writer
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            date >> /data/output.txt
+            sleep 10
+          done
+      volumeMounts:
+        - name: shared-storage
+          mountPath: /data
+
+    - name: reader
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - |
+          while true; do
+            cat /data/output.txt
+            sleep 15
+          done
+      volumeMounts:
+        - name: shared-storage
+          mountPath: /data
+
+  volumes:
+    - name: shared-storage
+      emptyDir: {}

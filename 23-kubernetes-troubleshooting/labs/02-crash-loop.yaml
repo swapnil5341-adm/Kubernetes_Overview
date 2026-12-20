@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash-test
+spec:
+  restartPolicy: Always
+  containers:
+    - name: crash-container
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Application starting..."
+          echo "Simulating application failure"
+          exit 1

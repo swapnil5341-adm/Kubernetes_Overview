@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nginx-project
+  labels:
+    project: nginx
+    environment: development

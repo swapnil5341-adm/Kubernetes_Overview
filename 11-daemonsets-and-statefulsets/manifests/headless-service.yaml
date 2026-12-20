@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-headless
+  namespace: stateful-lab
+
+spec:
+  clusterIP: None
+
+  selector:
+    app: web
+
+  ports:
+    - name: web
+      port: 80
+      targetPort: 80
+      protocol: TCP

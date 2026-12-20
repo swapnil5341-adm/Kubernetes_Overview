@@ -1,0 +1,32 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-environment-label
+spec:
+  failurePolicy: Fail
+
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+        scope: "Namespaced"
+
+  validations:
+    - expression: >-
+        has(object.metadata.labels) &&
+        'environment' in object.metadata.labels &&
+        size(object.metadata.labels['environment']) > 0
+      message: "Every Pod must have a non-empty environment label."
+      reason: Invalid
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-environment-label-binding
+spec:
+  policyName: require-environment-label
+
+  validationActions:
+    - Deny

@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe-failure-demo
+  namespace: probe-lab
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: probe-failure-demo
+
+  template:
+    metadata:
+      labels:
+        app: probe-failure-demo
+
+    spec:
+      containers:
+        - name: app
+          image: python:3.12-alpine
+
+          command:
+            - python
+            - -c
+            - |
+              from http.server import BaseHTTPRequestHandler, HTTPServer
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      self.send_response(500)
+                      self.end_headers()
+                      self.wfile.write(b"Application unhealthy")
+
+              HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
+          ports:
+            - containerPort: 8080
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3

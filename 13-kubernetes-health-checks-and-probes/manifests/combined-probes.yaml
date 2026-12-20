@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: combined-probes-demo
+  namespace: probe-lab
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: combined-probes-demo
+
+  template:
+    metadata:
+      labels:
+        app: combined-probes-demo
+
+    spec:
+      containers:
+        - name: app
+          image: python:3.12-alpine
+
+          command:
+            - python
+            - -c
+            - |
+              import time
+              from http.server import BaseHTTPRequestHandler, HTTPServer
+
+              time.sleep(20)
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      if self.path in ["/startup", "/health", "/ready"]:
+                          self.send_response(200)
+                          self.end_headers()
+                          self.wfile.write(b"OK")
+                      else:
+                          self.send_response(404)
+                          self.end_headers()
+
+              HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
+          ports:
+            - containerPort: 8080
+
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3

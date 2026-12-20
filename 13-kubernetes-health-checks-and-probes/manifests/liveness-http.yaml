@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: liveness-demo
+  namespace: probe-lab
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: liveness-demo
+
+  template:
+    metadata:
+      labels:
+        app: liveness-demo
+
+    spec:
+      containers:
+        - name: app
+          image: python:3.12-alpine
+
+          command:
+            - python
+            - -c
+            - |
+              from http.server import BaseHTTPRequestHandler, HTTPServer
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      if self.path == "/health":
+                          self.send_response(200)
+                          self.end_headers()
+                          self.wfile.write(b"Healthy")
+                      else:
+                          self.send_response(404)
+                          self.end_headers()
+
+              HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
+          ports:
+            - containerPort: 8080
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

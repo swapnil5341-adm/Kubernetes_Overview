@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web-storage
+  namespace: stateful-lab
+
+spec:
+  serviceName: web-headless
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: web-storage
+
+  template:
+    metadata:
+      labels:
+        app: web-storage
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable
+
+          ports:
+            - name: web
+              containerPort: 80
+
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+
+      spec:
+        accessModes:
+          - ReadWriteOnce
+
+        resources:
+          requests:
+            storage: 1Gi

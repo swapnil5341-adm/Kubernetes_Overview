@@ -1,0 +1,11 @@
+apiVersion: platform.example.com/v1
+kind: DatabaseCluster
+metadata:
+  name: production-db
+  namespace: default
+  labels:
+    environment: production
+spec:
+  engine: postgresql
+  replicas: 3
+  storage: 20Gi

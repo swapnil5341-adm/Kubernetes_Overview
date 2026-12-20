@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: monitoring-daemonset
+  namespace: stateful-lab
+
+spec:
+  selector:
+    matchLabels:
+      app: monitoring-agent
+
+  template:
+    metadata:
+      labels:
+        app: monitoring-agent
+
+    spec:
+      nodeSelector:
+        node-type: monitoring
+
+      containers:
+        - name: monitoring-agent
+          image: nginx:stable
+          ports:
+            - containerPort: 80

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crashloop-demo
+spec:
+  containers:
+    - name: failing-container
+      image: busybox:1.36
+      command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Application started"
+          echo "Simulating failure"
+          exit 1

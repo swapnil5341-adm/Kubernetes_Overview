@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-ssd
+  namespace: scheduling-lab
+spec:
+  nodeSelector:
+    disk: ssd
+  containers:
+    - name: nginx
+      image: nginx:stable
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi

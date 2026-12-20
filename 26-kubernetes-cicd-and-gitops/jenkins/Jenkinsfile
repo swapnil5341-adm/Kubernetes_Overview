@@ -1,0 +1,78 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = 'YOUR_DOCKERHUB_USERNAME/myapp'
+        DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        GITOPS_REPO = 'https://github.com/YOUR_ORG/kubernetes-gitops.git'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    python --version
+                    pip install -r requirements.txt
+                    # Replace with your actual test command
+                    # pytest
+                '''
+            }
+        }
+
+        stage('Build Image') {
+            steps {
+                script {
+                    env.IMAGE_TAG = "git-${env.GIT_COMMIT.take(7)}"
+                }
+
+                sh '''
+                    docker build \
+                      -t ${DOCKER_IMAGE}:${IMAGE_TAG} .
+                '''
+            }
+        }
+
+        stage('Push Image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: "${DOCKER_CREDENTIALS}",
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        echo "$DOCKER_TOKEN" |
+                          docker login \
+                            -u "$DOCKER_USER" \
+                            --password-stdin
+
+                        docker push ${DOCKER_IMAGE}:${IMAGE_TAG}
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Update GitOps Repository') {
+            steps {
+                echo 'Next step: update the image tag in the GitOps repository.'
+                echo 'Configure a separate Git credential and controlled commit/push workflow.'
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker image prune -f || true'
+        }
+    }
+}

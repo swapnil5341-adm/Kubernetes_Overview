@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-toleration
+  namespace: scheduling-lab
+spec:
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: lab
+      effect: NoSchedule
+
+  containers:
+    - name: nginx
+      image: nginx:stable
+      ports:
+        - containerPort: 80
